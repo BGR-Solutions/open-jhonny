@@ -1,0 +1,10 @@
+model_list:
+  - model_name: openjhonny
+    litellm_params:
+      model: ollama_chat/${OLLAMA_MODEL:-llama3.2:3b}
+      api_base: http://ollama:11434
+      api_key: ${OLLAMA_API_KEY:-dummy}
+
+litellm_settings:
+  set_verbose: false
+  drop_params: true

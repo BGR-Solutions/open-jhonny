@@ -1,0 +1,22 @@
+name: ${COMPOSE_PROJECT_NAME:-open-jhonny}
+
+networks:
+  open-jhonny-core:
+    name: ${COMPOSE_PROJECT_NAME:-open-jhonny}-core
+    driver: bridge
+
+volumes:
+  ollama-data:
+    name: ${COMPOSE_PROJECT_NAME:-open-jhonny}-ollama-data
+  open-webui-data:
+    name: ${COMPOSE_PROJECT_NAME:-open-jhonny}-open-webui-data
+  prometheus-data:
+    name: ${COMPOSE_PROJECT_NAME:-open-jhonny}-prometheus-data
+  loki-data:
+    name: ${COMPOSE_PROJECT_NAME:-open-jhonny}-loki-data
+  tempo-data:
+    name: ${COMPOSE_PROJECT_NAME:-open-jhonny}-tempo-data
+  alertmanager-data:
+    name: ${COMPOSE_PROJECT_NAME:-open-jhonny}-alertmanager-data
+  grafana-data:
+    name: ${COMPOSE_PROJECT_NAME:-open-jhonny}-grafana-data

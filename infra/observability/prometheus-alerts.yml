@@ -1,0 +1,47 @@
+groups:
+  - name: open-jhonny-base
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "The target {{ $labels.instance }} for job {{ $labels.job }} has been down for more than 2 minutes."
+
+      - alert: HighCpuUsage
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is above 85% for more than 5 minutes."
+
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on {{ $labels.instance }}"
+          description: "Memory usage is above 85% for more than 5 minutes."
+
+      - alert: MCPServerHighLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(mcp_server_http_request_duration_seconds_bucket[5m]))) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MCP Server latency is high"
+          description: "95th percentile latency is above 2s for the MCP server."
+
+      - alert: MCPServerErrorRate
+        expr: (sum(rate(mcp_server_http_requests_total{status=~"5.."}[5m])) by (job) / sum(rate(mcp_server_http_requests_total[5m])) by (job)) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MCP Server error rate above threshold"
+          description: "The MCP server is returning more than 10% HTTP 5xx responses."
