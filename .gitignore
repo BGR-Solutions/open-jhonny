@@ -218,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Jhonny workspace (conteúdo pessoal do usuário)
+workspace/*
+!workspace/README.md

@@ -1,6 +1,0 @@
-FROM ollama/ollama:0.6.6
-
-COPY init-models.sh /init-models.sh
-RUN chmod +x /init-models.sh
-
-ENTRYPOINT ["/init-models.sh"]

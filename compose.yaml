@@ -1,0 +1,82 @@
+name: ${COMPOSE_PROJECT_NAME:-open-jhonny}
+
+# Núcleo (sempre sobe):        docker compose up -d --build
+# Com observabilidade (opc.):  docker compose --profile obs up -d --build
+
+services:
+  ollama:
+    image: ollama/ollama:0.6.6
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-5m}   # descarrega o modelo da RAM quando ocioso
+      OLLAMA_MAX_LOADED_MODELS: 1
+      OLLAMA_NUM_PARALLEL: 1
+    ports:
+      - "${HOST_IP:-127.0.0.1}:11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  jhonny:
+    build: ./apps/jhonny
+    image: open-jhonny/jhonny:local
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-UTC}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-5m}
+      JHONNY_MODEL: ${JHONNY_MODEL:-llama3.2:3b}
+      JHONNY_NUM_CTX: ${JHONNY_NUM_CTX:-4096}
+      JHONNY_WORKSPACE: /workspace
+    ports:
+      - "${HOST_IP:-127.0.0.1}:${JHONNY_PORT:-8000}:8000"
+    volumes:
+      - ${JHONNY_WORKSPACE:-./workspace}:/workspace:ro
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    restart: unless-stopped
+    profiles: [obs]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/observability/prometheus-alerts.yml:/etc/prometheus/alerts/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "${HOST_IP:-127.0.0.1}:9090:9090"
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    restart: unless-stopped
+    profiles: [obs]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./infra/observability/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./infra/observability/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "${HOST_IP:-127.0.0.1}:3001:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  ollama-data:
+  prometheus-data:
+  grafana-data:

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jhonny"
+version = "0.2.0"
+description = "Jhonny: mordomo de IA local e leve (FastAPI + Ollama)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.115.12",
+    "uvicorn==0.30.6",
+    "httpx==0.28.1",
+    "prometheus-client==0.21.1",
+]
+
+[tool.setuptools]
+packages = ["jhonny"]
+
+[tool.setuptools.package-data]
+jhonny = ["static/*", "*.md"]

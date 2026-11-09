@@ -1,43 +1,16 @@
 global:
-  scrape_interval: 15s
-  evaluation_interval: 15s
+  scrape_interval: 30s
+  evaluation_interval: 30s
 
 rule_files:
   - /etc/prometheus/alerts/*.yml
 
-alerting:
-  alertmanagers:
-    - static_configs:
-        - targets:
-            - alertmanager:9093
-
 scrape_configs:
-  - job_name: "node-exporter"
-    static_configs:
-      - targets: ["node-exporter:9100"]
-
-  - job_name: "cadvisor"
-    static_configs:
-      - targets: ["cadvisor:8080"]
-
-  - job_name: "otel-collector"
-    static_configs:
-      - targets: ["otel-collector:8889"]
-
-  - job_name: "mcp-server"
+  - job_name: "jhonny"
     metrics_path: /metrics
     static_configs:
-      - targets: ["mcp-server:8080"]
-    relabel_configs:
-      - source_labels: [__address__]
-        target_label: service
-        replacement: mcp-server
+      - targets: ["jhonny:8000"]
 
-  - job_name: "litellm"
-    metrics_path: /metrics
+  - job_name: "prometheus"
     static_configs:
-      - targets: ["litellm:4000"]
-    relabel_configs:
-      - source_labels: [__address__]
-        target_label: service
-        replacement: litellm
+      - targets: ["localhost:9090"]
